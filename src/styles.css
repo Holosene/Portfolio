@@ -242,6 +242,10 @@ main { position: relative; }   /* pas de contexte d'empilement : le mot de l'acc
    commence à se lire avant le fondu */
 .js:not(.intro-done) .hero__bg { opacity: 0; transform: translateZ(0) scale(1.06); }
 @media (prefers-reduced-motion: reduce) { .hero__bg { transition: none; } }
+/* essai (touche T, hero-trame.js) : la vidéo reste lue, invisible ; sa trame de points prend sa place */
+.hero__trame { display: none; }
+.hero-trame .hero__trame { display: block; }
+.hero-trame video.hero__bg { opacity: 0 !important; }
 
 /* gabarit commun À propos / Projets / Contact : libellé à gauche, grand texte à droite */
 .row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; }

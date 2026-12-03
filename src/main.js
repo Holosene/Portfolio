@@ -7,6 +7,7 @@ import { createGL, loaderRadius } from './gl.js'
 import { createBackdrop } from './backdrop.js'
 import { QUALITY } from './quality.js'
 import { heroVideo } from './hero-video.js'
+import { heroTrame } from './hero-trame.js'
 import { IRIS } from './iris-config.js'
 import { startFxCss } from './fx-css.js'
 import { nameTrace } from './name-trace.js'
@@ -546,7 +547,10 @@ function showCard(card) {
 const hero = document.querySelector('.hero')
 const heroBg = document.querySelector('.hero__bg'); let heroBgV = -1   // image de fond de l'accueil (styles.css, .hero__bg)
 // vidéo de l'accueil : hero-video.js (lue seulement quand elle est visible, jamais sous une fiche)
-const heroBgPlay = heroVideo(heroBg, { reduced, covered: () => !!current })
+// trame de points (touche T, hero-trame.js) : elle lit sa petite copie du montage, la grande vidéo s'arrête pendant ce temps
+let heroTrameOn = () => false
+const heroBgPlay = heroVideo(heroBg, { reduced, covered: () => !!current || heroTrameOn() })
+heroTrameOn = heroTrame(heroBg, { reduced, covered: () => !!current, sync: () => heroBgPlay(heroBgV !== 0) })
 let heroWords = [...document.querySelectorAll('.hero__line .w')]
 if (!heroWords.length) root.classList.add('hero-done')   // pages sans accueil : tout est visible d'emblée
 let heroOn = -1

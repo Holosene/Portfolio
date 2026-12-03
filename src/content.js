@@ -57,10 +57,9 @@ export const ui = {
     processing: T('Reconstruction et traitement', 'Reconstruction and processing'),
     staging: T('Mise en scène', 'Staging'),
     learned: T('Ce que j’ai appris, limites', 'What I learned, limits'),
-    credits: T('Fiche technique', 'Fact sheet'),   // titre de la rubrique (ses lignes : rôle, outils, année, crédits)
+    credits: T('Fiche technique', 'Fact sheet'),   // titre de la rubrique (ses lignes : outils, année, crédits ; plus de « Rôle », retiré à la demande de Johann le 03/12/2026)
   },
   proposal: T('Proposition non commandée', 'Unsolicited proposal'),   // petite inscription au-dessus du titre, sur la page de chaque projet (hors recherche)
-  role: T('Rôle', 'Role'),
   tools: T('Outils', 'Tools'),
   year: T('Année', 'Year'),
   creditsLabel: T('Crédits', 'Credits'),
@@ -92,7 +91,6 @@ export const projects = [
     ),
     staging: T('Un film : l’étalonnage, la musique et le rythme font les variations entre les saisons.', 'A film: grading, music and pace carry the changes between seasons.'),
     learned: T('Les essais en 4D Gaussian splatting montrent les limites des outils accessibles aujourd’hui.', 'The 4D Gaussian splatting tests show the limits of today’s accessible tools.'),
-    role: TODO('ton rôle (seul ? avec qui ?)', 'your role'),
     tools: 'GoPro, DaVinci Resolve, Luma AI',
     credits: [TODO('auteur de la musique', 'music credit')],
     link: { label: T('Voir le film', 'Watch the film'), href: 'https://www.youtube.com/watch?v=1lXEIx5jFCQ' },
@@ -136,7 +134,6 @@ export const projects = [
     ),
     staging: T('Un site interactif en WebGL 2, accompagné des sons du disque.', 'An interactive WebGL 2 site, set to the record’s sounds.'),
     learned: TODO('ce que tu as appris, les limites', 'what you learned, the limits'),
-    role: TODO('ton rôle', 'your role'),
     tools: 'WebGL 2, TypeScript, Vite, Web Audio',
     credits: [
       T('Voyager Golden Record (1977) : NASA / JPL', 'Voyager Golden Record (1977): NASA / JPL'),
@@ -187,7 +184,6 @@ export const projects = [
       'On the globe, each yellow frame opens a film: its story, its people, its gallery, how to act.',
     ),
     learned: TODO('ce que tu as appris, les limites', 'what you learned, the limits'),
-    role: TODO('ton rôle', 'your role'),
     tools: 'WebGPU, three.js (TSL), Vite, Python (NumPy, SciPy)',
     credits: [
       T('Films, photos et textes de référence : National Geographic', 'Films, photos and reference texts: National Geographic'),
@@ -232,7 +228,6 @@ export const projects = [
     processing: T('Trois familles de caractères, onze styles de texte appliqués à tous les composants ; Hubot Sans ExtraBold pour les gros titres, dans l’esprit des unes de presse.', 'Three typefaces, eleven text styles applied to every component; Hubot Sans ExtraBold for headlines, in the spirit of newspaper front pages.'),
     staging: T('Un prototype en deux parcours, journal ouvert et journal fermé : accueil, réglages des sources, pages d’articles, fin de l’édition.', 'A prototype with two flows, open and closed: home, source settings, article pages, end of the edition.'),
     learned: TODO('ce que tu as appris, les limites', 'what you learned, the limits'),
-    role: TODO('ton rôle', 'your role'),
     tools: 'Figma',
     credits: [],
     media: [
@@ -251,6 +246,7 @@ export const projects = [
   },
   {
     slug: 'photographique-volume',
+    research: true,   // expérimentation : présenté seulement dans Recherche (choix de Johann, 03/12/2026)
     genre: T('Design interactif, SHARP, Gaussian splatting', 'Interaction design, SHARP, Gaussian splatting'),   // à côté du titre : l'outil ou la technique, pas une description du projet
     title: 'Volume Photographique',
     year: '2025-26',
@@ -273,7 +269,6 @@ export const projects = [
     ),
     staging: T('Au défilement, l’image se creuse comme une membrane élastique, puis se défait en cellules ; on remonte à la surface pour passer à la photo suivante. Le son suit la plongée.', 'Scrolling hollows the image out like an elastic membrane, then breaks it into cells; rising back to the surface moves on to the next photo. The sound follows the dive.'),
     learned: TODO('ce que tu as appris, les limites', 'what you learned, the limits'),
-    role: TODO('ton rôle', 'your role'),
     tools: 'Three.js, SHARP, Spark (Gaussian splatting), Web Audio',
     credits: [T('Photographies © Nicolas Floc’h', 'Photographs © Nicolas Floc’h'), T('Reconstruction 3D : SHARP, sous licence Apple Machine Learning Research Model', '3D reconstruction: SHARP, under the Apple Machine Learning Research Model License')],
     link: { label: T('Ouvrir le projet', 'Open the project'), href: 'https://holosene.fr/portfolio/photographique-volume/' },
@@ -313,7 +308,6 @@ export const projects = [
     ),
     staging: T('On marche librement dans la salle, au clavier, à la souris ou au doigt. La seule lumière vient des écrans : les créatures surgissent du noir, s’approchent, puis y retournent. Ambiance sonore en continu.', 'Visitors walk freely through the room, by keyboard, mouse or touch. The only light comes from the screens: creatures rise out of the dark, come close, then sink back. Continuous soundscape.'),
     learned: TODO('ce que tu as appris, les limites', 'what you learned, the limits'),
-    role: TODO('ton rôle', 'your role'),
     tools: 'Three.js, Spark (Gaussian splatting), SAM 2, Blender, Web Audio',
     credits: [
       T('Images : archives du Schmidt Ocean Institute (ROV SuBastian)', 'Footage: Schmidt Ocean Institute archives (ROV SuBastian)'),
@@ -358,7 +352,6 @@ export const projects = [
     processing: T('Analyse de dispositifs existants et expérimentations graphiques.', 'Review of existing works and graphic experiments.'),
     staging: T('Un article édité, mis en page et imprimé.', 'An edited, designed and printed paper.'),
     learned: TODO('ce que tu en retiens', 'what you take from it'),
-    role: TODO('ton rôle', 'your role'),
     tools: 'InDesign, Photoshop, Illustrator',
     credits: [],
     link: { label: T('Lire l’article', 'Read the paper'), href: 'https://indd.adobe.com/view/dc3c7dff-f28e-4969-9c00-527dc66c4321' },
@@ -394,6 +387,13 @@ export const research = {
       text: T('Gaussian splatting 3D et 4D ; ce qui sépare captation, reconstruction et génération par IA.', '3D and 4D Gaussian splatting; what separates capture, reconstruction and AI generation.'),
       more: TODO('titre du mémoire, direction, échéance', 'thesis title, supervisor, deadline'),
       image: 'en-cours.webp', label: T('En cours', 'In progress'),   // dégradé tramé ; texte net dessiné par le WebGL
+    },
+    {
+      kind: T('Expérimentation', 'Experiment'), when: '2025-26',
+      title: T('Volume Photographique', 'Volume Photographique'),
+      text: T('Les fonds marins photographiés par Nicolas Floc’h deviennent des volumes où l’on s’enfonce, reconstruits en gaussiennes (SHARP) et teintés de la couleur réelle de l’eau.', 'The seabeds photographed by Nicolas Floc’h become volumes to sink into, rebuilt as Gaussian splats (SHARP) and tinted with the real colour of the water.'),
+      slug: 'photographique-volume', image: 'photographique-volume/vignette.webp', alt: T('Volume Photographique, un fond marin en gaussiennes', 'Volume Photographique, a seabed as Gaussian splats'),
+      href: '#p-photographique-volume',
     },
     {
       // 4Dérives et les essais 4DGS : un seul travail (le film et ses essais en 4D Gaussian splatting)
