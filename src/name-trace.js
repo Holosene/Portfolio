@@ -54,7 +54,8 @@ export function nameTrace(svg, mapUrl) {
   cv.style.cssText = 'position:absolute;pointer-events:none;visibility:hidden'
   holder.style.position ||= 'relative'
   svg.before(cv)
-  const api = { ready: false, shown: false }
+  // draw / show toujours présents : sans WebGL, ils ne font rien (le nom reste en SVG) ; main.js les appelle avant « ready »
+  const api = { ready: false, shown: false, draw() {}, show() {} }
   const gl = cv.getContext('webgl', { premultipliedAlpha: true, antialias: false })
   if (!gl) return api
   // contexte perdu : le nom reste en SVG (comme sans WebGL)

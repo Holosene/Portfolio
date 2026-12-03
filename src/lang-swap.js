@@ -35,6 +35,20 @@ function copyOwn(from, to) {
   return true
 }
 
+const URL_ATTRS = ['poster', 'data-dark', 'data-light', 'data-dark-poster', 'data-light-poster', 'data-book', 'data-hls', 'data-src']
+const abs = (v) => { try { return /^(data:|blob:|#)/.test(v) ? v : new URL(v, location.href).href } catch { return v } }
+function absolutize() {
+  const set = (el, at, v) => { if (v && v !== el.getAttribute(at)) el.setAttribute(at, v) }
+  for (const at of URL_ATTRS) for (const el of document.querySelectorAll(`[${at}]`)) set(el, at, abs(el.getAttribute(at)))
+  // src : seulement ce qui n'est pas encore chargé (réécrire le src d'une vidéo la relancerait)
+  for (const el of document.querySelectorAll('[src]')) {
+    if ((el.tagName === 'IMG' && el.complete && el.naturalWidth) || (el.tagName === 'VIDEO' && el.readyState > 0) || el.tagName === 'SCRIPT') continue
+    set(el, 'src', abs(el.getAttribute('src')))
+  }
+  for (const el of document.querySelectorAll('[srcset]')) set(el, 'srcset', el.getAttribute('srcset').split(',').map((c) => { const [u, ...d] = c.trim().split(/\s+/); return [abs(u), ...d].join(' ') }).join(', '))
+  for (const el of document.head.querySelectorAll('link[href]')) set(el, 'href', abs(el.getAttribute('href')))
+}
+
 export async function swapLanguage(url, { onWhole, onDone }) {
   const res = await fetch(url, { credentials: 'same-origin' })
   if (!res.ok) throw new Error('page introuvable')
@@ -56,6 +70,10 @@ export async function swapLanguage(url, { onWhole, onDone }) {
     const ft = [...a[i].childNodes].filter((n) => n.nodeType === 3).length, tt = [...b[i].childNodes].filter((n) => n.nodeType === 3).length
     if (!a[i].matches(WHOLE) && ft !== tt) throw new Error('textes différents')
   }
+  // adresses relatives des médias (src, poster, data-dark…) et des icônes : écrites en absolu avant que l'adresse de la page
+  // change (FR /portfolio/ ⇄ EN /portfolio/en/), sinon les images pas encore chargées (fiches, livre, version sombre)
+  // seraient demandées sous /en/media/… (404). Les liens <a>, eux, prennent ceux de l'autre page (copyOwn).
+  absolutize()
   for (let i = 0; i < a.length; i++) {
     if (a[i].matches(WHOLE)) { b[i].innerHTML = a[i].innerHTML; for (const at of ATTRS) { const v = a[i].getAttribute(at); if (v !== null) b[i].setAttribute(at, v) } onWhole?.(b[i]) }
     else copyOwn(a[i], b[i])

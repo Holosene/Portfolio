@@ -199,6 +199,9 @@ document.addEventListener('click', (e) => {
   const duration = Math.min(2.4, Math.max(0.9, 0.8 + dist / 4200))
   const ease = (t) => (t < 0.5 ? 16 * t ** 5 : 1 - Math.pow(-2 * t + 2, 5) / 2)
   lenis ? lenis.scrollTo(id === 'top' ? 0 : el, { duration, easing: ease, force: true, lock: true }) : el.scrollIntoView({ behavior: 'smooth' })
+  // clavier et lecteurs d'écran : le focus suit (« Aller au contenu », Projets, Contact), sans contour ni saut de la page
+  if (!el.matches('a[href], button, input, select, textarea, [tabindex]')) el.setAttribute('tabindex', '-1')
+  el.focus({ preventScroll: true })
 })
 
 /* Fiches projet. L'adresse (#p-<slug>) dit quelle fiche est ouverte ; l'état affiché est porté par des classes posées
@@ -420,6 +423,16 @@ const rails = [...document.querySelectorAll('.work__pin')].map((pin) => {
   const nudge = (d) => { if (r.fixed) return; r.target = Math.round((r.target + d) / r.step) * r.step; r.last = performance.now(); r.tau = 0 }
   pin.querySelectorAll('.work__nav').forEach((b) => b.addEventListener('click', () => nudge(r.step * +b.dataset.dir)))
   track.addEventListener('keydown', (e) => { if (r.fixed) return; if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); nudge(r.step * (e.key === 'ArrowRight' ? 1 : -1)) } })
+  // Tab vers une vignette hors de l'écran : la piste glisse jusqu'à elle (le focus n'est jamais invisible)
+  track.addEventListener('focusin', (e) => {
+    const card = e.target.closest?.('.card')
+    if (r.fixed || !card || !r.originals.includes(card)) return
+    const b = card.getBoundingClientRect()
+    if (b.left >= 0 && b.right <= innerWidth) return
+    const k = r.originals.filter((c) => c.offsetParent).indexOf(card) * r.step
+    r.target = r.finite || !r.setW ? k : k + Math.round((r.target - k) / r.setW) * r.setW
+    r.last = performance.now(); r.tau = 0; r.snapped = true
+  })
   // pavé tactile / molette latérale (ou Maj + molette) ; molette de souris (verticale) : fait défiler la piste quand on
   // survole sa bande, sauf pendant un défilement de la page déjà en cours (la page continue, rien ne bloque en chemin)
   track.addEventListener('wheel', (e) => {

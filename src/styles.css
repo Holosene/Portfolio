@@ -34,6 +34,7 @@ img, svg, canvas { -webkit-user-drag: none; user-select: none; }
 .brand, .hero, .studio__word { -webkit-user-select: none; user-select: none; }
 a { color: inherit; }
 :focus-visible { outline: 2px solid var(--iris-bleu); outline-offset: 4px; }   /* bleu de la roue : ≥ 3:1 sur les deux fonds */
+:is(section, .contact)[tabindex="-1"]:focus-visible { outline: none; }   /* cible d'un lien interne (focus déplacé par main.js) : pas de cadre autour de la section */
 
 .wrap { padding-left: var(--edge-l); padding-right: var(--edge-r); }
 .lbl { font: 400 var(--fs-text)/1.3 var(--font-text); color: var(--ink-86); }   /* étiquettes, sous-titres, genres : même style que le texte courant ; interligne de la présentation de l’accueil (.hero__line) */
