@@ -35,7 +35,7 @@ function copyOwn(from, to) {
   return true
 }
 
-const URL_ATTRS = ['poster', 'data-dark', 'data-light', 'data-dark-poster', 'data-light-poster', 'data-book', 'data-hls', 'data-src']
+const URL_ATTRS = ['poster', 'data-dark', 'data-light', 'data-dark-poster', 'data-light-poster', 'data-book', 'data-src']
 const abs = (v) => { try { return /^(data:|blob:|#)/.test(v) ? v : new URL(v, location.href).href } catch { return v } }
 function absolutize() {
   const set = (el, at, v) => { if (v && v !== el.getAttribute(at)) el.setAttribute(at, v) }

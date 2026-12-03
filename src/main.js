@@ -6,7 +6,6 @@ import Lenis from 'lenis'
 import { createGL, loaderRadius } from './gl.js'
 import { createBackdrop } from './backdrop.js'
 import { QUALITY } from './quality.js'
-import { heroVideo } from './hero-video.js'
 import { heroTrame } from './hero-trame.js'
 import { IRIS } from './iris-config.js'
 import { startFxCss } from './fx-css.js'
@@ -546,11 +545,9 @@ function showCard(card) {
 /* Accueil : le nom apparaît en balayage, la présentation s'allume ; les grands textes s'allument mot à mot au défilement. */
 const hero = document.querySelector('.hero')
 const heroBg = document.querySelector('.hero__bg'); let heroBgV = -1   // image de fond de l'accueil (styles.css, .hero__bg)
-// vidéo de l'accueil : hero-video.js (lue seulement quand elle est visible, jamais sous une fiche)
-// trame de points (touche T, hero-trame.js) : elle lit sa petite copie du montage, la grande vidéo s'arrête pendant ce temps
-let heroTrameOn = () => false
-const heroBgPlay = heroVideo(heroBg, { reduced, covered: () => !!current || heroTrameOn() })
-heroTrameOn = heroTrame(heroBg, { reduced, covered: () => !!current, sync: () => heroBgPlay(heroBgV !== 0) })
+// montage de l'accueil en trame de points grise : hero-trame.js (lu seulement quand il est visible, jamais sous une
+// fiche ; affiché seulement une fois chargé et en lecture)
+const heroBgPlay = heroTrame(heroBg, { reduced, covered: () => !!current })
 let heroWords = [...document.querySelectorAll('.hero__line .w')]
 if (!heroWords.length) root.classList.add('hero-done')   // pages sans accueil : tout est visible d'emblée
 let heroOn = -1
@@ -568,7 +565,7 @@ initNameBulge([...document.querySelectorAll('.foot__logo.logotype--balayage, .lo
 // nom repasse sous le bas de l'écran), rejoué au retour
 { const el = document.querySelector('.foot__logo.logotype--balayage')
   if (el) {
-    const tr = reduced || !nameMap ? null : nameTrace(el, nameMap), DUR = 1500   // ms : durée du tracé (accélérée, choix de Johann)
+    const tr = reduced || !nameMap ? null : nameTrace(el, nameMap), DUR = 900   // ms : durée du tracé (accélérée deux fois, choix de Johann : 1500 puis 900 le 03/12/2026)
     let a = -1, raf = 0, t0 = 0, fading = false, fadeT = 0
     // fondu de sortie : le SVG et, si le tracé est en cours, son canvas (posé juste avant, name-trace.js)
     const fadeTo = (v) => { for (const n of [el, el.previousElementSibling?.classList.contains('name-trace') ? el.previousElementSibling : null]) if (n) {

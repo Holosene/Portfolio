@@ -2,7 +2,7 @@
 
 Source of [holosene.fr](https://holosene.fr/), the portfolio of Johann Arata, interaction designer and creative technologist.
 
-[![holosene.fr](https://raw.githubusercontent.com/holosene/Portfolio/main/public/media/accueil-fond.webp)](https://holosene.fr/)
+[![holosene.fr](https://raw.githubusercontent.com/holosene/Portfolio/main/public/media/accueil-trame.webp)](https://holosene.fr/)
 
 **Stack:** hand-written WebGL (no 3D library), Vite, static pre-rendering, FR/EN
 
