@@ -245,6 +245,7 @@ main { position: relative; }   /* pas de contexte d'empilement : le mot de l'acc
 /* trame de points (hero-trame.js) : invisible tant que la vidéo n'est pas chargée et en lecture (is-on), jamais d'image
    arrêtée à l'écran (choix de Johann, 03/12/2026) ; le fondu d'arrivée ci-dessus joue à l'apparition */
 .hero__bg:not(.is-on) { opacity: 0; }
+.hero__bg.is-back { transition-duration: 0.45s, 4.2s; transition-delay: 0s; }   /* retour en haut de page : fondu court, le long fondu reste à l'arrivée */
 /* noir complet entre les points (la page sombre est à #0D0D0D) ; la vignette fond le bord dans la page */
 :root[data-theme="dark"] .hero__bg { background: #000; }
 /* mode clair : encre sur papier (hero-trame.js), vignette plus ouverte pour que les vidéos restent bien visibles */

@@ -127,7 +127,7 @@ export function render(lang) {
   // vignettes, les boutons et le pied de page (tout en bas, il ne franchirait jamais la ligne : toujours visible) ; **gras** conservé ;
   // --i : rang du mot (décalage de l'apparition)
   const seq = (str) => { let bold = false, i = 0; return esc(str).split(' ').map((w) => {
-    const open = w.startsWith('**'), close = w.replace(/^\*\*/, '').endsWith('**') || (open && w.length > 4 && w.endsWith('**'))
+    const open = w.startsWith('**'), close = w.replace(/^\*\*/, '').includes('**')   // « mot**, » referme aussi le gras
     const word = w.replace(/\*\*/g, ''); if (open) bold = true
     const out = `<span class="w" style="--i:${i++}">${bold ? `<strong>${word}</strong>` : word}</span>`
     if (close) bold = false

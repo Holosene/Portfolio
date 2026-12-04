@@ -53,8 +53,11 @@ export function heroTrame(canvas, { reduced, covered }) {
   if (!canvas?.getContext || !canvas.dataset.src || reduced) return () => {}
   const root = document.documentElement
   let gl = null, U = null, video = null, failed = false, want = false, raf = 0, w = 0, h = 0, dpr = 1, lastT = -1
+  let veille = 0, vu = -1, fige = 0   // surveillance de la lecture
 
-  const init = () => {
+  const hide = () => { if (canvas.classList.contains('is-on')) canvas.classList.add('is-back'); canvas.classList.remove('is-on') }   // is-back : le retour se fait en fondu court (styles.css)
+
+  const initGl = () => {
     gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false })
     if (!gl) return false
     const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o }
@@ -68,12 +71,19 @@ export function heroTrame(canvas, { reduced, covered }) {
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v)
     U = Object.fromEntries(['uRes', 'uImg', 'uCell', 'uDpr', 'uLogo', 'uLight'].map((n) => [n, gl.getUniformLocation(pr, n)]))
+    return true
+  }
+
+  const init = () => {
+    if (!initGl()) return false
+    // carte graphique reprise par le navigateur : la trame se cache, puis se reconstruit
+    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); hide() })
+    canvas.addEventListener('webglcontextrestored', () => { lastT = -1; if (!initGl()) failed = true })
     video = document.createElement('video')
     Object.assign(video, { muted: true, loop: true, playsInline: true, preload: 'auto' })
     video.setAttribute('aria-hidden', 'true')
     video.src = new URL(canvas.dataset.src, location.href).href
     // la trame ne s'affiche que pendant la lecture : cachée (fondu) si la vidéo attend des données ou s'arrête
-    const hide = () => canvas.classList.remove('is-on')
     video.addEventListener('waiting', hide); video.addEventListener('pause', hide); video.addEventListener('error', () => { failed = true; hide() })
     return true
   }
@@ -82,7 +92,7 @@ export function heroTrame(canvas, { reduced, covered }) {
     const r = canvas.getBoundingClientRect()
     const d = Math.min(devicePixelRatio || 1, 1.5), cw = Math.round(r.width * d), ch = Math.round(r.height * d)
     if (cw !== w || ch !== h || d !== dpr) { w = canvas.width = cw; h = canvas.height = ch; dpr = d; lastT = -1 }
-    if (!w || !h || video.readyState < 2 || !video.videoWidth || video.currentTime === lastT) return
+    if (!w || !h || video.readyState < 2 || !video.videoWidth || video.paused || video.currentTime === lastT || gl.isContextLost()) return
     lastT = video.currentTime
     gl.viewport(0, 0, w, h)
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video)
@@ -99,14 +109,27 @@ export function heroTrame(canvas, { reduced, covered }) {
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT)
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
     // une image neuve est dessinée pendant la lecture : la trame peut apparaître (fondu, styles.css)
-    if (!video.paused) canvas.classList.add('is-on')
+    canvas.classList.add('is-on')
   }
 
   const loop = () => {
     raf = 0
-    if (!want || video.paused) return
+    if (!want || failed) return
     if (canvas.style.visibility !== 'hidden') draw()
     raf = requestAnimationFrame(loop)
+  }
+
+  const play = () => video.play().then(() => { if (!want) video.pause() }, () => {})
+
+  // lecture voulue mais arrêtée par le navigateur, ou figée sur une image (Safari) : cachée puis relancée
+  const surveille = () => {
+    if (failed || document.hidden) return
+    if (video.paused) { fige = 0; play(); return }
+    if (video.currentTime !== vu || video.readyState < 3) { vu = video.currentTime; fige = 0; return }
+    if (++fige < 2) return
+    hide()
+    if (fige % 4 === 0) video.load(); else video.pause()
+    play()
   }
 
   return (on) => {
@@ -114,8 +137,12 @@ export function heroTrame(canvas, { reduced, covered }) {
     if (on && !gl && !failed && !init()) failed = true
     if (failed || !video) return
     if (on) {
-      if (video.paused) video.play().then(() => { if (!want) video.pause(); else if (!raf) raf = requestAnimationFrame(loop) }, () => {})
-      else if (!raf) raf = requestAnimationFrame(loop)
-    } else if (!video.paused) video.pause()
+      if (video.paused) play()
+      if (!raf) raf = requestAnimationFrame(loop)
+      if (!veille) { vu = -1; fige = 0; veille = setInterval(surveille, 500) }
+    } else {
+      clearInterval(veille); veille = 0
+      if (!video.paused) video.pause()
+    }
   }
 }
