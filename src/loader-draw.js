@@ -8,7 +8,7 @@
  * de la tête (nette) à la queue ; la tête est un bout arrondi net (demi-disque). Profil relevé sur l'ancien masque.
  * Fermeture : la rotation continue ; la tête, partie à la vitesse de la rotation (sans à-coup), accélère, rattrape sa
  * queue et la recouvre (bout toujours arrondi) : l'anneau est plein. Alors seulement le flou de la queue s'éteint ; puis
- * l'anneau grandit en accélérant (60 % → 100 % du rayon du relais) : le « o » du logo WebGL prend le relais au même
+ * l'anneau grandit en accélérant (42 % → 100 % du rayon du relais) : le « o » du logo WebGL prend le relais au même
  * pixel, à la même vitesse.
  */
 import { IRIS_INNER_RATIO } from '../design/logo-kit/src/iris.js'
@@ -23,7 +23,7 @@ export const LOADER = {
   arc: 306,          // longueur de l'arc (degrés), de la queue à la tête
   tail: 84,          // la queue s'efface sur ses 84 premiers degrés (0 au bout, 1 ensuite)
   tailBlur: 0.5,     // flou : demi-largeur du bord, en fraction de l'épaisseur, de la queue (× 1) à la tête (× 0, net)
-  start: 0.6,        // taille pendant la rotation (fraction du rayon du relais)
+  start: 0.42,       // taille pendant la rotation (fraction du rayon du relais)
   catchUp: 760,      // fermeture : la tête accélère et rattrape sa queue (ms) ; la rotation, elle, continue
   catchArc: 150,     // chemin de la tête : l'écart (54°) + la queue estompée (84°) + la marge du bout arrondi
   deblur: 340,       // puis, seulement une fois l'anneau plein, le flou de la queue s'éteint (ms)
@@ -100,7 +100,7 @@ export function createLoaderDraw(canvas, { dpr = 1, r1 = 44, reduced = false, no
     const total = closeDuration(growMs), merged = LOADER.catchUp
     // rotation : continue du début à la fin (une fois l'anneau plein, elle ne se voit plus : la roue est fixe)
     const rot = reduced ? -90 * DEG : ((t - t0) / LOADER.turn) * TAU
-    // taille : 60 % pendant la rotation ; à la fin, croissance accélérée (t²) sur les growMs dernières ms
+    // taille : 42 % pendant la rotation ; à la fin, croissance accélérée (t²) sur les growMs dernières ms
     const gx = k < 0 ? 0 : clamp01((k - (total - growMs)) / growMs)
     const s = LOADER.start + (1 - LOADER.start) * gx * gx
     const ro = R1 * dpr * s, th = ro * (1 - IRIS_INNER_RATIO), mid = ro - th / 2

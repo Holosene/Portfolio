@@ -736,7 +736,7 @@ function scrollEffects() {
 if (reduced) { root.classList.add('hero-done', 'bar-on'); heroWords.forEach((w) => w.classList.add('on')); sweep(0); wordBlocks.forEach((b) => b.words.forEach((w) => w.classList.add('on'))) }
 
 /* Chargeur : le « o » du logo-kit (loader.js, loader-draw.js), dessiné hors du fil principal quand le navigateur le
-   permet. En fin de chargement, la tête rejoint la queue, l'anneau se complète et grandit en accélérant (60 % → 100 % du
+   permet. En fin de chargement, la tête rejoint la queue, l'anneau se complète et grandit en accélérant (42 % → 100 % du
    rayon du relais) ; le « o » du logo WebGL prend le relais au même pixel et à la même vitesse, avec la même roue (le flux
    démarre de 0 à ce moment-là, flow.js), puis ralentit. */
 const loaderEl = document.querySelector('.loader')

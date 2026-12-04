@@ -2,7 +2,7 @@
  * Fond de l'accueil (.hero__bg, un canvas) : le montage des projets en trame de points grise, comme les vignettes.
  * Choix de Johann (03/12/2026) : seulement la trame noir et blanc, plus de vidéo en clair ni de variante couleur, et
  * rien d'affiché tant que la vidéo n'est pas chargée et en lecture (pas d'image fixe, pas de vidéo arrêtée à l'écran).
- * La source est une petite vidéo grise déjà réglée plan par plan (media/accueil-trame.mp4, 480 × 300, ≈ 1,6 Mo) :
+ * La source est une petite vidéo grise déjà réglée plan par plan (media/accueil-trame.mp4, 480 × 300, ≈ 2,4 Mo) :
  * la trame ne compte qu'environ 300 points de large, une plus grande image n'apporterait rien.
  * Le canvas porte la vignette, le fondu d'arrivée (styles.css) et l'effacement au défilement (main.js : filter, visibility).
  */
