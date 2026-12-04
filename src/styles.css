@@ -802,21 +802,18 @@ html.brand-fade .fiche-brand { transition: opacity 0.4s var(--ease-flow), visibi
 :root:root[lang="fr"] .topbar .lang > .hl.hl.hl span.lang__fr, :root:root[lang="en"] .topbar .lang > .hl.hl.hl span.lang__en { color: var(--bg) !important; text-shadow: none !important; }
 @media (prefers-reduced-motion: reduce) { .hl { transition: none !important; } }
 
-/* ——— survol des boutons et liens texte : plus d'aplat d'encre ni de lueur, un léger grossissement depuis le centre (choix de
-   Johann) ; le texte garde sa couleur. Remplace le surlignage ci-dessus (la copie .hl de hl.js est masquée). ——— */
+/* ——— survol des boutons et liens texte : ni aplat d'encre, ni lueur, ni grossissement (choix de Johann, 04/12/2026) ;
+   le texte garde sa couleur. Remplace le surlignage ci-dessus (la copie .hl de hl.js est masquée). ——— */
 .hl { display: none !important; }
 .fiche__open::before { display: none !important; }
 .topbar__nav a:not(.lang), .socials a, .foot a, .fiche__close, .topbar .lang, .btn--light, .theme-toggle, .fiche__open, .legal a:not(.btn) {
-  display: inline-block; transform-origin: 50% 55%; }
-.mail { transform-origin: 50% 55%; }   /* grossissement à partir du centre, comme les autres boutons */
+  display: inline-block; }
 .topbar__nav a:not(.lang), .socials a, .foot a, .mail, .fiche__close, .topbar .lang, .btn--light, .theme-toggle, .fiche__open, .legal a:not(.btn) {
-  transition: transform var(--hl-dur) var(--hl-ease), text-shadow var(--hl-dur) var(--hl-ease) !important; }
+  transition: none !important; }
 :is(.topbar__nav a:not(.lang), .socials a, .foot a, .mail, .fiche__close, .topbar .lang, .btn--light, .theme-toggle, .fiche__open, .legal a:not(.btn)):is(:hover, :focus-visible, :active) {
-  background-size: 0% 100% !important; color: var(--ink) !important; outline: none; transform: scale(1.06);
-  text-shadow: none !important; filter: none; }   /* plus de lueur (choix de Johann) : seulement le grossissement, depuis le centre */
-.mail:is(:hover, :focus-visible, :active) { transform: scale(1.03); }
+  background-size: 0% 100% !important; color: var(--ink) !important; outline: none; transform: none;
+  text-shadow: none !important; filter: none; }
+:is(.topbar__nav a:not(.lang), .socials a, .foot a, .mail, .fiche__close, .topbar .lang, .btn--light, .theme-toggle, .fiche__open, .legal a:not(.btn)):focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 4px; }   /* clavier seulement : sans grossissement, le bouton choisi doit rester repérable */
 /* FR/EN au survol : mêmes couleurs qu'au repos (langue affichée à l'encre, l'autre et « / » en gris) */
 :root:root:root .topbar .lang:is(:hover, :focus-visible, :active) span { color: color-mix(in srgb, var(--ink) 58%, var(--bg)) !important; }
 :root:root:root[lang="fr"] .topbar .lang:is(:hover, :focus-visible, :active) span.lang__fr, :root:root:root[lang="en"] .topbar .lang:is(:hover, :focus-visible, :active) span.lang__en { color: var(--ink) !important; }
-@media (hover: none) { :is(.topbar__nav a:not(.lang), .socials a, .foot a, .mail, .fiche__close, .topbar .lang, .btn--light, .theme-toggle, .fiche__open, .legal a:not(.btn)):hover:not(:active) { transform: none; text-shadow: none !important; } }
-@media (prefers-reduced-motion: reduce) { :is(.topbar__nav a:not(.lang), .socials a, .foot a, .mail, .fiche__close, .topbar .lang, .btn--light, .theme-toggle, .fiche__open, .legal a:not(.btn)) { transition: none !important; } }

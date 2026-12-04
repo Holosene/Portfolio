@@ -1,6 +1,6 @@
 # holosene.fr
 
-Source of [holosene.fr](https://holosene.fr/), the portfolio of Johann Arata, interaction designer and creative technologist.
+Source of [holosene.fr](https://holosene.fr/), the portfolio of Johann Arata, interactive experience designer and creative technologist.
 
 [![holosene.fr](https://raw.githubusercontent.com/holosene/Portfolio/main/public/media/accueil-trame.webp)](https://holosene.fr/)
 

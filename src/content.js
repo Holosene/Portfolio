@@ -21,8 +21,8 @@ export const site = {
   baseline: T('Design d’interaction · Direction artistique · UI/UX · Scénographie numérique', 'Interaction design · Art direction · UI/UX · Digital scenography'),
   signature: T('Portfolio de Johann Arata', 'Portfolio of Johann Arata'),
   description: T(
-    'Holosene, portfolio de Johann Arata, designer d’interaction et creative technologist junior : sites immersifs, WebGL, UI/UX et scénographie numérique.',
-    'Holosene, portfolio of Johann Arata, interaction designer and junior creative technologist: immersive websites, WebGL, UI/UX and digital scenography.',
+    'Holosene, portfolio de Johann Arata, designer d’expériences interactives et creative technologist junior : sites immersifs, WebGL, UI/UX et scénographie numérique.',
+    'Holosene, portfolio of Johann Arata, interactive experience designer and junior creative technologist: immersive websites, WebGL, UI/UX and digital scenography.',
   ),
   // CV en PDF, téléchargé depuis le bouton « Curriculum vitae » du contact : déposer le fichier à cette adresse dans public/
   cv: 'cv/johann-arata-cv.pdf',
@@ -421,16 +421,16 @@ export const research = {
 
 /** Mini à propos sous le logotype (une phrase). */
 export const studio = T(
-  'Designer d’interaction et creative technologist junior. Je conçois des expériences interactives : sites immersifs, interfaces, scénographies numériques.',
-  'Interaction designer and junior creative technologist. I design interactive experiences: immersive websites, interfaces, digital scenography.',
+  'Designer d’expériences interactives et creative technologist junior : sites immersifs, interfaces, scénographies numériques.',
+  'Interactive experience designer and junior creative technologist: immersive websites, interfaces, digital scenography.',
 )
 
-/** À propos, en fin de page. **…** : mots mis en avant. Uniquement des informations fournies par Johann. */
+/** À propos, en fin de page, sans mots en gras (choix de Johann, 04/12/2026). Uniquement des informations fournies par Johann. */
 export const about = [
-  T('Je suis designer d’interaction et creative technologist junior, en **M1 de master Design (Environnements numériques)** à la Faculté des arts de Strasbourg.',
-    'I am an interaction designer and junior creative technologist, in the **first year of a master’s in Design (Digital Environments)** at the Faculty of Arts in Strasbourg.'),
-  T('Je conçois des **expériences interactives** (sites immersifs, interfaces, scénographies numériques) et j’en assure la **direction artistique et technique**, jusqu’au prototype fonctionnel en WebGL, WebGPU et Three.js.',
-    'I design **interactive experiences** (immersive websites, interfaces, digital scenography) and lead their **art and technical direction**, through to a working prototype in WebGL, WebGPU and Three.js.'),
-  T('En parallèle, je mène une **recherche en design** sur le réel capturé et sur ce qui le sépare de la **génération par IA**.',
-    'Alongside, I carry out **design research** on captured reality and on what separates it from **AI generation**.'),
+  T('Je suis designer d’expériences interactives et creative technologist junior, en M1 de master Design (Environnements numériques) à la Faculté des arts de Strasbourg.',
+    'I am an interactive experience designer and junior creative technologist, in the first year of a master’s in Design (Digital Environments) at the Faculty of Arts in Strasbourg.'),
+  T('Je conçois des sites immersifs, des interfaces et des scénographies numériques, et j’en assure la direction artistique et technique, jusqu’au prototype fonctionnel en WebGL, WebGPU et Three.js.',
+    'I design immersive websites, interfaces and digital scenography, and lead their art and technical direction, through to a working prototype in WebGL, WebGPU and Three.js.'),
+  T('En parallèle, je mène une recherche en design sur le réel capturé et sur ce qui le sépare de la génération par IA.',
+    'Alongside, I carry out design research on captured reality and on what separates it from AI generation.'),
 ]
