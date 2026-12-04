@@ -17,6 +17,8 @@ const lastOngoing = (list) => [...list.filter((x) => !x.ongoing), ...list.filter
 // téléphones et navigateurs rechargent alors le nouveau logo tout de suite (gl.js reprend ce ?v= pour monogram-sdf.png, monogram-width.png et monogram-along.png ; main.js pour name-along.png)
 const MONO_V = createHash('sha256').update(['monogram-dark-base.svg', 'monogram-light-base.svg', 'monogram-sdf.png', 'monogram-width.png', 'monogram-along.png', 'name-along.png']
   .map((f) => readFileSync(new URL('../public/media/' + f, import.meta.url))).reduce((a, b) => Buffer.concat([a, b]))).digest('hex').slice(0, 10)
+// montage de l'accueil : son adresse change avec son contenu (sinon l'ancien reste 4 h dans le cache du navigateur)
+const TRAME_V = createHash('sha256').update(readFileSync(new URL('../public/media/accueil-trame.mp4', import.meta.url))).digest('hex').slice(0, 8)
 
 export const esc = (s = '') => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 
@@ -154,7 +156,7 @@ export function render(lang) {
 <main id="top">
   <section class="hero" id="accueil" aria-labelledby="hero-t">
     <span class="hero__dock" aria-hidden="true"><img class="only-dark" src="${root}media/monogram-dark-base.svg?v=${MONO_V}" alt="" width="470" height="576" draggable="false"><img class="only-light" src="${root}media/monogram-light-base.svg?v=${MONO_V}" alt="" width="470" height="576" draggable="false"></span>
-    <canvas class="hero__bg" data-src="${root}media/accueil-trame.mp4" aria-hidden="true"></canvas>
+    <canvas class="hero__bg" data-src="${root}media/accueil-trame.mp4?v=${TRAME_V}" aria-hidden="true"></canvas>
     <div class="hero__pin">
       <div class="hero__view" data-gl="mark" data-cell="6" role="img" aria-label="${esc(t(ui.lensLabel))}">
         <img src="${m('riviere-calme.webp')}" alt="" decoding="async" fetchpriority="high">

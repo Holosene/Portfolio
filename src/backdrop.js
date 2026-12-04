@@ -41,27 +41,31 @@ void main() {
   // chaque forme n'agit que sur sa zone (somme de taches, sans moyenne) : entre elles, le fond reste celui du thème
   vec3 base = uPage * mix(0.7, 1.0, uLight);       // sombre : fond assombri (#0D0D0D × 0,7 ≈ #090909)
   float amp = mix(0.1, 0.2, uLight) * (1.0 + 2.6 * P);   // sombre : taches de couleur plus discrètes (plus de noir)   // nettement renforcée sous le curseur
-  vec3 col = base;
+  // couche de couleur à part (prémultipliée) : elle se pose PAR-DESSUS la vidéo de l'accueil, sans griser ses blancs ni
+  // ses noirs ; renforcée tant que cette vidéo est visible (uVeil < 1), inchangée ailleurs
+  vec4 L = vec4(0.0);
+  float F = mix(mix(2.6, 1.6, uLight), 1.0, uVeil);
   for (int i = 0; i < ${N}; i++) {
     vec4 b = uB[i];
     vec2 d = (w - b.xy) / b.z;
     float k = exp(-dot(d, d) * mix(1.0, 1.9, P));   // plus près de la plaque : bord plus net
     // survol du « o » : toutes les formes prennent temporairement la couleur survolée (retour doux à leur couleur)
     vec3 c = mix(irisAt(b.w), uWashCol, uWash.z * 0.85);
-    col = mix(col, c, clamp(k * amp * uA[i], 0.0, 0.7));
+    L = mix(L, vec4(c, 1.0), clamp(k * amp * mix(1.0, F, 0.6) * uA[i], 0.0, 0.7));
   }
   // halo du curseur : même sur une zone neutre, une tache douce de la même famille que les formes (même roue, même
   // dégradé gaussien, intensité comparable) ; sa teinte est celle de la forme la plus proche (uPtrHue, lissée)
-  col = mix(col, irisAt(uPtrHue), clamp(P * mix(0.09, 0.18, uLight), 0.0, 0.7));
+  L = mix(L, vec4(irisAt(uPtrHue), 1.0), clamp(P * F * mix(0.09, 0.18, uLight), 0.0, 0.7));
   // survol du « o » du logo : un halo léger de la couleur survolée autour du « o » (pas sur tout le fond) ; il suit la
   // couleur sous le curseur et s'efface doucement quand le survol s'arrête
   float WR = min(uRes.x, uRes.y) * 0.32;
   float wk = exp(-dot(s - uWash.xy, s - uWash.xy) / (2.0 * WR * WR));
-  col = mix(col, uWashCol, clamp(uWash.z * 0.14 * wk * mix(0.8, 1.0, uLight), 0.0, 0.6));
+  L = mix(L, vec4(uWashCol, 1.0), clamp(uWash.z * 0.14 * F * wk * mix(0.8, 1.0, uLight), 0.0, 0.6));
+  vec3 col = L.rgb + base * (1.0 - L.a);
   col += (hash(gl_FragCoord.xy) - 0.5) / 255.0;   // tramage invisible (±0,5/255) : pas de bandes dans les dégradés
   // voile, seulement tant que l'image de l'accueil (.hero__bg, dessous) est visible : seul le fond uni (base) devient
   // transparent, les couleurs restent entières (alpha prémultiplié). Ailleurs, la toile est opaque comme avant.
-  gl_FragColor = uVeil >= 0.999 ? vec4(col, 1.0) : vec4(max(col - (1.0 - uVeil) * base, 0.0), uVeil);
+  gl_FragColor = uVeil >= 0.999 ? vec4(col, 1.0) : vec4(max(L.rgb + uVeil * base * (1.0 - L.a) + (hash(gl_FragCoord.xy) - 0.5) / 255.0, 0.0), L.a + uVeil * (1.0 - L.a));
 }`
 
 export function createBackdrop(canvas, { reduced }) {
