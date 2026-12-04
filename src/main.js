@@ -250,6 +250,7 @@ function syncFiche() {
   if (open) {
     unphase(open, 'is-closing', 'is-under')
     open.classList.add('is-open'); phase(open, 'is-entering')
+    setTimeout(prechargeFiche, 600)   // ses vidéos, après l'ouverture animée
     placeFicheBrand()
     lenis?.stop()
     // élément à qui rendre le focus à la fermeture : celui d'avant l'ouverture (la navigation vers l'ancre #p-… donne
@@ -924,3 +925,13 @@ const lazyVideos = new IntersectionObserver((entries) => entries.forEach(({ targ
   if (isIntersecting) { v.preload = 'auto'; v.play().catch(() => {}) } else v.pause()
 }), { rootMargin: '0px 50% 0px 50%' })
 document.querySelectorAll('video[data-lazy]').forEach((v) => lazyVideos.observe(v))
+// fiche ouverte : ses vidéos se chargent d'avance, l'une après l'autre, pour être prêtes quand on arrive dessus
+async function prechargeFiche() {
+  const f = current
+  for (const v of f?.querySelectorAll('video[data-lazy]') || []) {
+    if (current !== f) return
+    if (v.readyState > 3) continue
+    v.preload = 'auto'
+    await new Promise((r) => { for (const e of ['canplaythrough', 'error']) v.addEventListener(e, r, { once: true }); setTimeout(r, 6000) })
+  }
+}

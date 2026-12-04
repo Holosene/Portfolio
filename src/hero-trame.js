@@ -132,6 +132,13 @@ export function heroTrame(canvas, { reduced, covered }) {
     play()
   }
 
+  // chargement dès l'arrivée, pendant l'animation du logo : sinon Safari ne demandait la vidéo qu'à la fin de l'intro.
+  // Lecture muette lancée puis arrêtée à la première image : la vidéo est déjà décodée quand elle doit apparaître
+  if (!covered()) {
+    if (init()) video.play().then(() => { if (!want) { video.pause(); video.currentTime = 0 } }, () => {})
+    else failed = true
+  }
+
   return (on) => {
     want = on = on && !covered() && root.classList.contains('intro-done')
     if (on && !gl && !failed && !init()) failed = true
