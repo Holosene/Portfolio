@@ -247,6 +247,8 @@ main { position: relative; }   /* pas de contexte d'empilement : le mot de l'acc
 .hero__bg:not(.is-on) { opacity: 0; }
 /* noir complet entre les points (la page sombre est à #0D0D0D) ; la vignette fond le bord dans la page */
 :root[data-theme="dark"] .hero__bg { background: #000; }
+/* mode clair : encre sur papier (hero-trame.js), vignette plus ouverte pour que les vidéos restent bien visibles */
+:root[data-theme="light"] .hero__bg { -webkit-mask-image: radial-gradient(ellipse 66% 64% at 50% 50%, #000 26%, rgb(0 0 0 / 0.66) 47%, rgb(0 0 0 / 0.24) 65%, rgb(0 0 0 / 0.05) 79%, transparent 88%); mask-image: radial-gradient(ellipse 66% 64% at 50% 50%, #000 26%, rgb(0 0 0 / 0.66) 47%, rgb(0 0 0 / 0.24) 65%, rgb(0 0 0 / 0.05) 79%, transparent 88%); }
 
 /* gabarit commun À propos / Projets / Contact : libellé à gauche, grand texte à droite */
 .row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; }
