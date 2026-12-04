@@ -245,6 +245,8 @@ main { position: relative; }   /* pas de contexte d'empilement : le mot de l'acc
 /* trame de points (hero-trame.js) : invisible tant que la vidéo n'est pas chargée et en lecture (is-on), jamais d'image
    arrêtée à l'écran (choix de Johann, 03/12/2026) ; le fondu d'arrivée ci-dessus joue à l'apparition */
 .hero__bg:not(.is-on) { opacity: 0; }
+/* noir complet entre les points (la page sombre est à #0D0D0D) ; la vignette fond le bord dans la page */
+:root[data-theme="dark"] .hero__bg { background: #000; }
 
 /* gabarit commun À propos / Projets / Contact : libellé à gauche, grand texte à droite */
 .row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; }

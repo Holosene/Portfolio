@@ -718,7 +718,7 @@ function scrollEffects() {
   // le nom commence (0,42) ; l'arrière-plan reprend alors toute la place. filter, pas opacity : l'opacité porte le
   // fondu d'arrivée (1,6 s), le défilement doit répondre sans retard
   if (heroBg) { const t = k(0, 0.4), v = Math.round((1 - t * t * (3 - 2 * t)) * 1000) / 1000
-    if (v !== heroBgV) { heroBgV = v; heroBg.style.filter = v >= 1 ? '' : `opacity(${v})`; heroBg.style.visibility = v <= 0 ? 'hidden' : ''; heroBgPlay(v > 0); backdrop?.setVeil(1 - 0.65 * v) } }
+    if (v !== heroBgV) { heroBgV = v; heroBg.style.filter = v >= 1 ? '' : `opacity(${v})`; heroBg.style.visibility = v <= 0 ? 'hidden' : ''; heroBgPlay(v > 0); backdrop?.setVeil(1 - v) } }
   wordBlocks.forEach((b, j) => {
     const r = blockRects[j]
     const p = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (r.height + vh * 0.25)))
@@ -762,7 +762,7 @@ const glMade = new Promise((done) => requestAnimationFrame(() => setTimeout(() =
   try { gl = createGL(document.querySelector('.gl-canvas'), { reduced }) } catch (err) { console.warn(err) }
   // fond : formes colorées derrière une plaque dépolie, qui défilent avec la page et réagissent au curseur
   if (QUALITY.backdrop) try { backdrop = createBackdrop(document.querySelector('.bg-canvas'), { reduced }) } catch (err) { console.warn(err) }
-  if (backdrop) { root.classList.add('has-backdrop'); backdrop.setVeil(heroBg && heroBgV !== 0 ? 1 - 0.65 * (heroBgV < 0 ? 1 : heroBgV) : 1) }   // voile : image de l'accueil sous les couleurs   // l'image de l'accueil passe sous l'arrière-plan animé (styles.css, .hero__bg)
+  if (backdrop) { root.classList.add('has-backdrop'); backdrop.setVeil(heroBg && heroBgV !== 0 ? 1 - (heroBgV < 0 ? 1 : heroBgV) : 1) }   // voile : image de l'accueil sous les couleurs   // l'image de l'accueil passe sous l'arrière-plan animé (styles.css, .hero__bg)
   done(gl)
 })))
 /* Écran de chargement : n'attend que l'essentiel (polices, image de l'accueil, logo WebGL prêt), et au moins une seconde

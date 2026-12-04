@@ -2,7 +2,7 @@
  * Fond de l'accueil (.hero__bg, un canvas) : le montage des projets en trame de points grise, comme les vignettes.
  * Choix de Johann (03/12/2026) : seulement la trame noir et blanc, plus de vidéo en clair ni de variante couleur, et
  * rien d'affiché tant que la vidéo n'est pas chargée et en lecture (pas d'image fixe, pas de vidéo arrêtée à l'écran).
- * La source est une petite vidéo grise déjà réglée plan par plan (media/accueil-trame.mp4, 480 × 300, ≈ 1 Mo) :
+ * La source est une petite vidéo grise déjà réglée plan par plan (media/accueil-trame.mp4, 480 × 300, ≈ 1,6 Mo) :
  * la trame ne compte qu'environ 300 points de large, une plus grande image n'apporterait rien.
  * Le canvas porte la vignette, le fondu d'arrivée (styles.css) et l'effacement au défilement (main.js : filter, visibility).
  */
@@ -14,19 +14,29 @@ uniform vec2 uRes;    // taille du canvas (px CSS)
 uniform vec2 uImg;    // taille de la vidéo
 uniform float uCell;  // pas de la trame (px CSS)
 uniform float uDpr;
+uniform vec4 uLogo;   // gros logo : centre, hauteur (px CSS), force de l'ombre (0 en mode clair)
 vec2 cover(vec2 p) {
   float s = max(uRes.x / uImg.x, uRes.y / uImg.y);
   vec2 size = uImg * s;
   return clamp((p - (uRes - size) * 0.5) / size, 0.001, 0.999);
 }
+float seg(vec2 p, vec2 a, vec2 b) { vec2 v = b - a; return length(p - a - v * clamp(dot(p - a, v) / dot(v, v), 0.0, 1.0)); }
 void main() {
   vec2 p = vec2(gl_FragCoord.x, uRes.y * uDpr - gl_FragCoord.y) / uDpr;   // px CSS, y vers le bas
   vec2 c = (floor(p / uCell) + 0.5) * uCell;
   float l = texture2D(uTex, cover(c)).g;   // vidéo déjà en niveaux de gris, réglée plan par plan
-  float r = uCell * 0.49 * sqrt(clamp(l * 1.2, 0.0, 1.0));
+  // le logo blanc se détache toujours : la lumière baisse derrière lui seulement, en fondu doux (blanc complet ailleurs)
+  vec2 m = (c - uLogo.xy) / uLogo.z;   // 1 = hauteur du logo ; distance au tracé du S et au « o » (repères relevés sur le logo)
+  float dl = min(min(seg(m, vec2(0.08, -0.45), vec2(-0.31, -0.19)), seg(m, vec2(-0.31, -0.19), vec2(-0.08, 0.13))),
+                 min(seg(m, vec2(-0.08, 0.13), vec2(-0.16, 0.41)), seg(m, vec2(-0.16, 0.41), vec2(0.08, 0.45))));
+  dl = min(dl, length(m - vec2(0.22, 0.08)) - 0.1);
+  float k = uLogo.w * (1.0 - smoothstep(0.03, 0.42, dl));
+  l *= 1.0 - k;
+  // blanc complet : dans les plus hautes lumières les points grossissent jusqu'à se rejoindre
+  float r = uCell * (0.49 * sqrt(clamp(l * 1.2, 0.0, 1.0)) + 0.25 * clamp((l - 0.83) / 0.17, 0.0, 1.0));
   float aa = 0.9 / uDpr;
   float a = (1.0 - smoothstep(r - aa, r + aa, length(p - c))) * clamp(r / aa, 0.0, 1.0);
-  gl_FragColor = vec4(vec3(mix(0.2, 0.95, clamp(l * 1.1, 0.0, 1.0))) * a, a);
+  gl_FragColor = vec4(vec3(mix(0.12, 1.0, clamp(l * 1.1, 0.0, 1.0))) * a, a);
 }`
 
 /**
@@ -53,7 +63,7 @@ export function heroTrame(canvas, { reduced, covered }) {
     const loc = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0)
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v)
-    U = Object.fromEntries(['uRes', 'uImg', 'uCell', 'uDpr'].map((n) => [n, gl.getUniformLocation(pr, n)]))
+    U = Object.fromEntries(['uRes', 'uImg', 'uCell', 'uDpr', 'uLogo'].map((n) => [n, gl.getUniformLocation(pr, n)]))
     video = document.createElement('video')
     Object.assign(video, { muted: true, loop: true, playsInline: true, preload: 'auto' })
     video.setAttribute('aria-hidden', 'true')
@@ -77,6 +87,9 @@ export function heroTrame(canvas, { reduced, covered }) {
     gl.uniform2f(U.uRes, r.width, r.height); gl.uniform2f(U.uImg, video.videoWidth, video.videoHeight)
     gl.uniform1f(U.uCell, 7 * (W >= 769 ? 1 / 1.15 : 1) * Math.min(1, Math.max(0.45, W / 1100)))
     gl.uniform1f(U.uDpr, dpr)
+    // même taille et même place que le gros logo à l'arrivée (gl.js : bigOf, markXf)
+    const vw = r.width, vh = r.height, big = Math.min(420, vh * (vw < 760 ? 0.34 : 0.46), vw * (vw < 760 ? 0.38 : 0.6) * 1000 / 816)
+    gl.uniform4f(U.uLogo, vw / 2, vh / 2 - 0.077 * big, big, root.dataset.theme === 'light' ? 0 : 0.64)
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT)
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
     // une image neuve est dessinée pendant la lecture : la trame peut apparaître (fondu, styles.css)
