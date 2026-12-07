@@ -731,8 +731,8 @@ html.brand-fade .fiche-brand { transition: opacity 0.4s var(--ease-flow), visibi
    négatives la compensent, le mot occupe exactement la place --w. */
 .hero__word .hero__name.logotype--balayage { width: calc(var(--w) * (1 + 2 * var(--m))); margin: calc(var(--w) * -1 * var(--m)); }
 .tr-on > .bal-net-use, .logotype--balayage:not(.bal-net):not(.tr-on) .bal-r { visibility: hidden; }   /* tracé en cours : le canvas à la place du nom (le battement passe dessus, sur la partie tracée) */
-.hero__word .hero__name.studio__word--line { --w: min(84vw, 1560px); }
-@media (max-width: 760px) { .hero__word .hero__name.studio__word--stack { --w: min(80vw, 420px); } }
+.hero__word .hero__name.studio__word--line { --w: min(74vw, 1370px); }   /* un peu plus petit (choix de Johann, 07/12/2026 : 84vw, 1560px avant) */
+@media (max-width: 760px) { .hero__word .hero__name.studio__word--stack { --w: min(70vw, 370px); } }   /* 80vw, 420px avant */
 /* pied de page : « © … » en bas à gauche, JOHANN ARATA (logotype vectorisé du pack) au centre, tracé comme celui de
    l'accueil quand il arrive à l'écran (main.js), les mentions légales à droite. Sur mobile : l'un sous l'autre, centrés.
    La marge du dessin (--mh, part de sa hauteur) est compensée : le mot garde sa hauteur --h et sa place */
