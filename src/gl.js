@@ -308,6 +308,17 @@ export function createGL(canvas, { reduced }) {
    *  place en ralentissant ; puis, seulement quand le S apparaît, le monogramme glisse jusqu'à sa position.
    *  Ensuite le défilement p le ramène à sa place dans la composition (au-dessus du nom). Renvoie aussi l'apparition du S. */
   const GROW = IRIS.intro.grow, SHIFT = IRIS.intro.shift, REVEAL_K = IRIS.intro.reveal   // apparition du S : 1,6 × le glissement
+  // intro passée par le visiteur (il essaie de défiler, main.js) : le reste de l'arrivée du logo se joue en accéléré, en
+  // RUSH ms, sans saut ; un geste pendant le chargeur accélère l'arrivée dès qu'elle commence
+  const RUSH = 450
+  let rushT = 0
+  const introMs = (v, now) => {
+    const el = now - v.seen
+    if (!rushT) return el
+    const t0 = Math.max(rushT, v.seen), e0 = t0 - v.seen
+    if (now <= t0) return el
+    return e0 + (now - t0) * Math.max(1, (GROW + SHIFT * REVEAL_K - e0) / RUSH)
+  }
   function markXf(w, h, p, ms, slot, oc, dock) {
     const k = (a, b) => Math.min(1, Math.max(0, (p - a) / (b - a))), e = (x) => 1 - Math.pow(1 - x, 3)
     const io = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x < 0.5 ? 4 * x * x * x : 1 - Math.pow(2 - 2 * x, 3) / 2)
@@ -564,7 +575,7 @@ export function createGL(canvas, { reduced }) {
         }
         if (markDom) { markDom = false; document.documentElement.classList.remove('mark-dom') }
         flowNeeded = true
-        xf = markXf(w, h, reduced ? 1 : p, reduced ? 1e9 : import.meta.env.DEV && window.__introMs != null ? window.__introMs : now - v.seen, slot, [innerWidth / 2 - b.left, innerHeight / 2 - b.top], dock)
+        xf = markXf(w, h, reduced ? 1 : p, reduced ? 1e9 : import.meta.env.DEV && window.__introMs != null ? window.__introMs : introMs(v, now), slot, [innerWidth / 2 - b.left, innerHeight / 2 - b.top], dock)
         // gros logo à l'arrêt : il flotte doucement (lente houle verticale, légère dérive horizontale, deux périodes
         // sans multiple commun : le mouvement ne se répète pas à l'identique). Translation seule : jamais de rotation de la
         // roue. Le flottement s'installe en ~1 s quand la page est immobile et s'efface vite dès qu'elle défile, dès que le
@@ -768,5 +779,5 @@ export function createGL(canvas, { reduced }) {
   const intro = () => ({ r0: handoffR(innerWidth, innerHeight), r1: bigOf(innerWidth, innerHeight) * O_R, grow: GROW })
   // taille des points de la trame des vignettes (flèches gauche / droite du clavier)
   const setCellScale = (f) => { cellScale = Math.min(2.5, Math.max(0.5, cellScale * f)) }
-  return { frame, ready, intro, setCellScale }
+  return { frame, ready, intro, setCellScale, rushIntro: () => { rushT ||= performance.now(); return RUSH } }
 }

@@ -125,17 +125,13 @@ const lenis = reduced ? null : new Lenis({ lerp: 0.1, overscroll: false,   // au
   } })
 // Défilement bridé, à la molette et au pavé tactile. Chaque coup est plafonné, et la cible ne peut pas prendre trop
 // d'avance sur la position affichée : on peut aller vite, sans à-coups ni images « abstraites ».
-// Découverte : en descendant dans une partie de la page encore jamais vue pendant cette visite, plafonds plus serrés
-// (les éléments y apparaissent pour la première fois : on laisse le temps aux animations) ; une partie déjà vue, ou une
-// remontée, retrouve le régime normal.
-const SCROLL_CAP = { step: 150, lead: 0.7 }, SCROLL_FIRST = { step: 55, lead: 0.24 }
-let scrollReached = 0
+// Plus de freinage à la découverte des parties jamais vues (07/12/2026) : le défilement suit toujours la main, comme le
+// demandent les bonnes pratiques (jamais de défilement retenu).
+const SCROLL_CAP = { step: 150, lead: 0.7 }
 function scrollLimit(d) {
   if (!d) return d
   const cur = lenis.animatedScroll, tgt = lenis.targetScroll
-  scrollReached = Math.max(scrollReached, cur)
-  const first = d > 0 && tgt >= scrollReached - 4
-  const cap = first ? SCROLL_FIRST : SCROLL_CAP
+  const cap = SCROLL_CAP
   d = Math.max(-cap.step, Math.min(cap.step, d))
   const lead = cap.lead * innerHeight
   const out = d > 0 ? Math.min(d, Math.max(0, cur + lead - tgt)) : Math.max(d, Math.min(0, cur - lead - tgt))
@@ -147,7 +143,7 @@ function scrollLimit(d) {
 // lieu du saut instantané du navigateur (Lenis ne lisse que la molette et le pavé tactile) ; flèches gauche / droite :
 // taille des points de la trame
 addEventListener('keydown', (e) => {
-  if (root.classList.contains('intro-lock') && [' ', 'PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) { e.preventDefault(); return }
+  if (root.classList.contains('intro-lock') && [' ', 'PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) { e.preventDefault(); rushIntro(); return }
   if (!lenis || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || root.classList.contains('fiche-open')) return
   if (e.target.closest?.('input, textarea, select, button, a, [contenteditable], .work__track')) return   // Espace y garde son rôle
   const dir = e.key === ' ' ? (e.shiftKey ? -1 : 1) : e.key === 'PageDown' ? 1 : e.key === 'PageUp' ? -1 : 0
@@ -434,15 +430,16 @@ const rails = [...document.querySelectorAll('.work__pin')].map((pin) => {
     r.target = r.finite || !r.setW ? k : k + Math.round((r.target - k) / r.setW) * r.setW
     r.last = performance.now(); r.tau = 0; r.snapped = true
   })
-  // pavé tactile / molette latérale (ou Maj + molette) ; molette de souris (verticale) : fait défiler la piste quand on
-  // survole sa bande, sauf pendant un défilement de la page déjà en cours (la page continue, rien ne bloque en chemin)
+  // pavé tactile / molette latérale (ou Maj + molette) : fait glisser la piste
   track.addEventListener('wheel', (e) => {
     if (r.fixed) return   // piste fixe : la molette fait défiler la page
     const now = performance.now()
     let dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.shiftKey ? e.deltaY : 0
     // molette de souris à crans (verticale, ou Maj + molette) : une carte par cran, comme les flèches ; la piste glisse
     // de l'une à l'autre avec sa douceur habituelle
-    if ((wheel.notch && now - pageWheelT > 350 && !dx) || (wheel.notch && e.shiftKey)) {
+    // la molette verticale seule fait toujours défiler la page (07/12/2026 : plus de piste qui « attrape » la molette au
+    // passage) ; Maj + molette, ou un geste latéral, fait glisser la piste
+    if (wheel.notch && e.shiftKey) {
       if (!e.deltaY) return
       e.preventDefault(); e.stopPropagation()
       // carte suivante dans le sens du cran, même si la piste s'était arrêtée entre deux cartes (jamais de carte sautée)
@@ -787,13 +784,23 @@ let unblock = () => {}
 if (introLocked) {
   root.classList.add('intro-lock'); inertEls.forEach((e) => { e.inert = true })
   // écouteurs bloquants : retirés dès la fin de l'intro (un écouteur non passif ralentit tout défilement)
-  const block = (e) => { if (e.cancelable) e.preventDefault() }
+  // un geste de défilement pendant l'intro ne fait pas défiler (la page reste en haut), mais il la fait finir tout de
+  // suite : le logo termine son arrivée en accéléré et la page se libère (bonne pratique : une intro se passe)
+  const block = (e) => { if (e.cancelable) e.preventDefault(); rushIntro() }
   const pin = () => { if (scrollX || scrollY) scrollTo(0, 0) }
   addEventListener('wheel', block, { passive: false, capture: true })
   addEventListener('touchmove', block, { passive: false, capture: true })
   addEventListener('scroll', pin, { passive: true })
   unblock = () => { removeEventListener('wheel', block, { capture: true }); removeEventListener('touchmove', block, { capture: true }); removeEventListener('scroll', pin) }
 } else root.classList.add('intro-done', 'cta-ready')
+let introTimer = 0, rushed = false
+function rushIntro() {
+  if (rushed || !root.classList.contains('intro-lock')) return
+  rushed = true
+  const d = gl?.rushIntro?.() ?? 0
+  // logo déjà en train d'arriver : la page se libère à la fin de l'accéléré ; sinon, au relais du chargeur (plus bas)
+  if (root.classList.contains('is-loaded')) { clearTimeout(introTimer); introTimer = setTimeout(endIntro, d + 30) }
+}
 const CTA_DELAY = 2500   // ms entre la fin de l'arrivée du logo et l'apparition de la flèche
 const endIntro = () => {
   // fin de l'intro verrouillée : page libérée, remise en haut
@@ -823,7 +830,7 @@ Promise.race([
   // fiche ouverte par le lien : rien à attendre ; sinon, fin de l'arrivée du logo (croissance puis glissement)
   // l'animation du logo dure croissance + apparition du S (plus longue que le glissement) ; la page ne se libère et les
   // autres éléments de l'accueil (barre du haut, flèche) n'apparaissent qu'une fois le S entièrement dessiné
-  if (!introLocked || ficheOf()) endIntro(); else setTimeout(endIntro, IRIS.intro.grow + IRIS.intro.shift * IRIS.intro.reveal)
+  if (!introLocked || ficheOf()) endIntro(); else introTimer = setTimeout(endIntro, rushed ? 480 : IRIS.intro.grow + IRIS.intro.shift * IRIS.intro.reveal)
   // retour sur Contact : tout de suite, puis une fois la mise en page stabilisée
   if (backTo) { const go = () => { const el = document.getElementById(backTo); if (!el) return; const y = el.getBoundingClientRect().top + scrollY - innerHeight * 0.15; if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else scrollTo(0, y) }; go(); setTimeout(go, 300) }
 }))
