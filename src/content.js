@@ -370,8 +370,8 @@ export const projects = [
 /** Recherche : le profil de chercheur, au-delà des projets. Uniquement des éléments fournis par Johann. */
 /** Projets choisis : courte présentation de la section. */
 export const workIntro = T(
-  'Scénographie numérique en 3D temps réel, sites immersifs en WebGL et WebGPU, datavisualisation, Gaussian splatting et design d’interface : chaque projet va du concept au prototype fonctionnel.',
-  'Real-time 3D digital scenography, immersive websites in WebGL and WebGPU, data visualisation, Gaussian splatting and interface design: each project goes from concept to working prototype.',
+  'Des expériences interactives en 3D temps réel : scénographie, web immersif, datavisualisation, interface.',
+  'Interactive experiences in real-time 3D: scenography, immersive web, data visualisation, interface.',
 )
 
 export const research = {
