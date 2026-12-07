@@ -705,6 +705,8 @@ html.brand-fade .fiche-brand { transition: opacity 0.4s var(--ease-flow), visibi
 /* FR/EN : la langue affichée à l'encre, la barre et l'autre langue en gris (comme les mentions légales) ; le gris suit
    la langue de la page (même balisage dans les deux langues : changement de langue sans rechargement) */
 .topbar .lang span { transition: color var(--hl-dur) var(--hl-ease), text-shadow var(--hl-dur) var(--hl-ease); }
+/* au changement de langue (lang-swap.js) : bascule d'un coup, en même temps que le texte */
+.lang-swap .topbar .lang, .lang-swap .topbar .lang span { transition: none !important; }
 /* … et la langue non choisie et la barre ont en plus le léger flou et la lueur des lettres au survol (même ombre que
    .topbar .lang:hover, plus bas) ; la langue affichée reste nette */
 .topbar .lang .lang__sep, :root[lang="fr"] .topbar .lang .lang__en, :root[lang="en"] .topbar .lang .lang__fr { color: color-mix(in srgb, var(--ink) 58%, var(--bg));   /* au repos : un peu plus foncé en clair, un peu plus clair en sombre (plus proche de l'encre) */

@@ -10,7 +10,7 @@ import { heroTrame } from './hero-trame.js'
 import { IRIS } from './iris-config.js'
 import { startFxCss } from './fx-css.js'
 import { nameTrace } from './name-trace.js'
-import { swapLanguage } from './lang-swap.js'
+import { swapLanguage, prefetchLanguage } from './lang-swap.js'
 import { HERO, updateHero } from './hero-progress.js'
 import { createLoader } from './loader.js'
 import { initBooks } from './book.js'
@@ -897,6 +897,12 @@ document.addEventListener('click', async (e) => {
     })
   } catch (err) { console.warn('changement de langue : chargement normal (raison :', err?.message || err, ')'); location.href = url + hash }
 })
+// page de l'autre langue préparée d'avance : dès le survol ou le toucher du bouton, sinon au premier moment calme
+{ const langUrl = () => { const a = document.querySelector('.topbar .lang'); return a && new URL(a.getAttribute('href'), location.href).href }
+  const early = (e) => { if (e.target.closest?.('.topbar .lang') && root.classList.contains('intro-done')) prefetchLanguage(langUrl()).catch(() => {}) }
+  for (const ev of ['pointerover', 'focusin', 'touchstart']) document.addEventListener(ev, early, { passive: true })
+  const idle = () => { if (root.classList.contains('intro-done') && langUrl()) prefetchLanguage(langUrl()).catch(() => {}); else setTimeout(idle, 2000) }
+  setTimeout(() => (window.requestIdleCallback || setTimeout)(idle), 4000) }
 // retour arrière vers l'autre langue (adresse de page différente de la langue affichée) : rechargement
 let shownPath = location.pathname
 addEventListener('popstate', () => { if (location.pathname !== shownPath) location.reload() })

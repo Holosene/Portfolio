@@ -49,10 +49,22 @@ function absolutize() {
   for (const el of document.head.querySelectorAll('link[href]')) set(el, 'href', abs(el.getAttribute('href')))
 }
 
+// page de l'autre langue récupérée d'avance (survol du bouton FR/EN, ou moment calme après l'arrivée) : au clic, le
+// changement est immédiat au lieu d'attendre le réseau. Une seule requête par adresse ; un échec sera retenté au clic
+const pages = new Map()
+export function prefetchLanguage(url) {
+  if (!pages.has(url)) {
+    const p = fetch(url, { credentials: 'same-origin' }).then((res) => { if (!res.ok) throw new Error('page introuvable'); return res.text() })
+    p.catch(() => pages.delete(url))
+    pages.set(url, p)
+  }
+  return pages.get(url)
+}
+
 export async function swapLanguage(url, { onWhole, onDone }) {
-  const res = await fetch(url, { credentials: 'same-origin' })
-  if (!res.ok) throw new Error('page introuvable')
-  const doc = new DOMParser().parseFromString(await res.text(), 'text/html')
+  const html = await prefetchLanguage(url)
+  pages.delete(url)   // l'autre langue sera redemandée (ou reprise du cache du navigateur) au prochain aller-retour
+  const doc = new DOMParser().parseFromString(html, 'text/html')
   const a = serverEls(doc.body), all = serverEls(document.body)
   // la page en place peut contenir des éléments en plus (ajoutés par une extension du navigateur, un traducteur, un
   // gestionnaire de mots de passe…) : on aligne dans l'ordre, en sautant ce qui n'existe pas dans la page de l'autre
@@ -88,7 +100,12 @@ export async function swapLanguage(url, { onWhole, onDone }) {
       if (ea.length === eb.length) ea.forEach((e, k) => copyOwn(e, eb[k]))
     })
   }
-  document.documentElement.lang = doc.documentElement.lang
+  // FR/EN : sa couleur, son flou et sa lueur changent d'un coup avec la langue, sans fondu en retard sur le texte
+  // (styles.css, .lang-swap) ; le fondu du survol revient deux images plus tard
+  const top = document.documentElement
+  top.classList.add('lang-swap')
+  top.lang = doc.documentElement.lang
+  requestAnimationFrame(() => requestAnimationFrame(() => top.classList.remove('lang-swap')))
   document.title = doc.title
   for (const m of doc.querySelectorAll('meta[name="description"], meta[property^="og:"]')) {
     const sel = m.name ? `meta[name="${m.name}"]` : `meta[property="${m.getAttribute('property')}"]`
