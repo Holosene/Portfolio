@@ -33,7 +33,7 @@ void main() {
   dl = min(dl, length(m - vec2(0.22, 0.08)) - 0.1);
   float k = uLogo.w * (1.0 - smoothstep(0.03, 0.42, dl));
   // mode clair : la lumière de la vidéo devient de l'encre sombre sur le papier (des points blancs y seraient invisibles)
-  if (uLight > 0.5) l = pow(l, 0.95);
+  if (uLight > 0.5) l = pow(l, 0.72);
   l *= 1.0 - k;
   // blanc complet : dans les plus hautes lumières les points grossissent jusqu'à se rejoindre
   float r = uCell * (0.49 * sqrt(clamp(l * 1.2, 0.0, 1.0)) + 0.25 * clamp((l - 0.83) / 0.17, 0.0, 1.0));
@@ -104,7 +104,7 @@ export function heroTrame(canvas, { reduced, covered }) {
     // même taille et même place que le gros logo à l'arrivée (gl.js : bigOf, markXf)
     const light = root.dataset.theme === 'light'
     const vw = r.width, vh = r.height, big = Math.min(420, vh * (vw < 760 ? 0.34 : 0.46), vw * (vw < 760 ? 0.38 : 0.6) * 1000 / 816)
-    gl.uniform4f(U.uLogo, vw / 2, vh / 2 - 0.077 * big, big, light ? 0.85 : 0.64)
+    gl.uniform4f(U.uLogo, vw / 2, vh / 2 - 0.077 * big, big, light ? 0.72 : 0.64)
     gl.uniform1f(U.uLight, light ? 1 : 0)
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT)
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4)
