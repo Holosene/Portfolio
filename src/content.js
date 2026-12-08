@@ -298,8 +298,8 @@ export const projects = [
     ],
     intent: T('Faire rencontrer des créatures que personne ne peut voir de ses yeux.', 'Bringing visitors face to face with creatures no one can see with their own eyes.'),   // brouillon tiré du texte existant (08/12/2026), à valider par Johann
     context: T(
-      'Une vraie salle d’exposition du musée, reconstituée ici virtuellement et posée au fond des abysses : ses murs deviennent des hublots. Proposition pour le Musée océanographique de Monaco.',
-      'A real exhibition room of the museum, rebuilt here virtually and set on the deep-sea floor: its walls become portholes. A proposal for the Oceanographic Museum of Monaco.',
+      'Une vraie salle d’exposition du musée, reconstituée ici virtuellement pour y être comme posée au fond des abysses : ses murs deviennent des hublots. Proposition pour le Musée océanographique de Monaco.',
+      'A real exhibition room of the museum, rebuilt here virtually as if set on the deep-sea floor: its walls become portholes. A proposal for the Oceanographic Museum of Monaco.',
     ),
     capture: T('Les créatures viennent des plongées du Schmidt Ocean Institute. Ces espèces sont impossibles à observer en aquarium ; certaines n’ont été filmées qu’une fois.', 'The creatures come from the Schmidt Ocean Institute’s dives. These species cannot be observed in an aquarium; some were filmed only once.'),
     processing: T(
